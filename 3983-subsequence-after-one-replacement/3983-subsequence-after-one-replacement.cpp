@@ -1,0 +1,36 @@
+class Solution {
+public:
+    bool canMakeSubsequence(string s, string t) {
+        int i = 0, j = 0, n = s.size();
+
+        for (char ch : t) {
+            if (ch == s[i]) {
+                i++;
+
+                if (i == n)
+                    return true;
+
+                if (j < i) {
+                    j = i;
+                    continue;
+                }
+            } else if (i == j) {
+                j++;
+
+                if (j == n)
+                    return true;
+
+                continue;
+            }
+
+            if (ch == s[j]) {
+                j++;
+
+                if (j == n)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+};
