@@ -2,22 +2,59 @@ class Solution {
 public:
     int longestArithmetic(vector<int>& nums) {
         int n = nums.size();
-        vector<int> L(n, 1), R(n, 1);
-        for (int i = 1; i < n; i++)                                  // Step 1: run ending at i
-            L[i] = (i >= 2 && nums[i] - nums[i-1] == nums[i-1] - nums[i-2]) ? L[i-1] + 1 : 2;
-        for (int i = n - 2; i >= 0; i--)                             // Step 2: run starting at i
-            R[i] = (i <= n - 3 && nums[i+1] - nums[i] == nums[i+2] - nums[i+1]) ? R[i+1] + 1 : 2;
-        int best = *max_element(L.begin(), L.end());                // Step 3: no change
-        for (int i = 0; i < n; i++) {                                // Step 4: change nums[i]
-            if (i >= 1) best = max(best, L[i-1] + 1);                // extend the left run
-            if (i <= n - 2) best = max(best, R[i+1] + 1);            // extend the right run
-            if (i >= 1 && i <= n - 2 && (nums[i+1] - nums[i-1]) % 2 == 0) {
-                int d = (nums[i+1] - nums[i-1]) / 2;                 // the middle value fits
-                int left = (i >= 2 && nums[i-1] - nums[i-2] == d) ? L[i-1] : 1;
-                int right = (i <= n - 3 && nums[i+2] - nums[i+1] == d) ? R[i+1] : 1;
-                best = max(best, left + 1 + right);                  // join both runs
-            }
+        int m = n - 1;
+
+        vector<long long> d(m);
+
+        for (int i = 0; i < m; i++) {
+            d[i] = (long long)nums[i + 1] - nums[i];
         }
-        return min(best, n);                                         // Step 5
+
+        vector<int> L(m), R(m);
+
+        for (int i = 0; i < m; i++) {
+            L[i] = i;
+
+            if (i > 0 && d[i] == d[i - 1])
+                L[i] = L[i - 1];
+        }
+        for (int i = m - 1; i >= 0; i--) {
+            R[i] = i;
+
+            if (i + 1 < m && d[i] == d[i + 1])
+                R[i] = R[i + 1];
+        }
+
+        int ans = 2;
+        for (int i = 0; i < m; i++) {
+            ans = max(ans, R[i] - L[i] + 2);
+        }
+        for (int i = 0; i < m; i++) {
+            int len = R[i] - L[i] + 2;
+
+            if (L[i] > 0 || R[i] < m - 1)
+                ans = max(ans, len + 1);
+        }
+
+        for (int k = 1; k < n - 1; k++) {
+
+            long long sum = (long long)nums[k - 1] + nums[k + 1];
+
+            if (sum % 2 != 0)
+                continue;
+
+            long long diff = sum / 2 - nums[k - 1];
+
+            int left = k - 1;
+            int right = k + 1;
+            if (k - 2 >= 0 && d[k - 2] == diff)
+                left = L[k - 2];
+            if (k + 1 < m && d[k + 1] == diff)
+                right = R[k + 1] + 1;
+
+            ans = max(ans, right - left + 1);
+        }
+
+        return min(ans, n);
     }
 };
